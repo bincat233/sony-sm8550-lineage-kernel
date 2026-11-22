@@ -21,13 +21,18 @@
 
 | 顺序 | 补丁 | 用途 | 条件 / 来源 |
 | --- | --- | --- | --- |
-| 1 | [`fix_priority_uid_filter_kconfig.patch`](../patches/fix_priority_uid_filter_kconfig.patch) | 为当前 BakaSU/SUSFS 组合补齐 Priority UID Filter 的 Kconfig。 | 始终应用；Kingo64 仓库有相同目的的补丁，此处适配固定 BakaSU。 |
-| 2 | [`susfs-2.4.0-priority-uid-filter-unused-fix.patch`](../patches/susfs-2.4.0-priority-uid-filter-unused-fix.patch) | 对 Priority UID Filter 辅助函数加条件编译，修复未使用函数编译错误。 | 始终应用；本地兼容修复。 |
-| 3 | [`silence-log-spam.patch`](../patches/silence-log-spam.patch) | 将两处 KernelSU umount 常规日志降级，并禁用 watchdog IRQ 统计输出。 | 始终应用；本地修改。watchdog 统计计算仍在，异常时也失去这部分输出。 |
-| 4 | [`selinux-app-zygote-oracle-hide.patch`](../patches/selinux-app-zygote-oracle-hide.patch) | 为 app_zygote 的 context、权限和进程域切换查询接入 BakaSU 的备份策略路径。 | 始终应用；运行时依赖 `selinux_hide` 启用和备份策略可用。独立源码见 [`app_zygote_filter.c`](../kernel/selinux/app_zygote_filter.c)。 |
-| 5 | [`lz4-1.10.0-5.15.patch`](../patches/lz4-1.10.0-5.15.patch) | 将 LZ4 1.10.0 实现适配到本内核调用点，含 F2FS 参数修正。 | 仅 `ENABLE_LZ4=true`；基于固定 zzh20188 源码及本地适配。 |
-| 6 | [`lz4kd-5.15.211.patch`](../patches/lz4kd-5.15.211.patch) | 将 LZ4K/LZ4KD 接入压缩框架和 ZRAM 配置。 | 仅 `ENABLE_ZRAM=true`；基于固定 SukiSU_patch 的经筛选适配。 |
-| 7 | [`zram-builtin-module-guard.patch`](../patches/zram-builtin-module-guard.patch) | 防止已内建的 ZRAM/ZSMALLOC 重复作为模块加载。 | 仅 `ENABLE_ZRAM=true`；本地兼容补丁。 |
+| 1 | [`susfs-2.4.0-priority-uid-filter-unused-fix.patch`](../patches/susfs-2.4.0-priority-uid-filter-unused-fix.patch) | 对 Priority UID Filter 辅助函数加条件编译，修复未使用函数编译错误。 | 始终应用；本地兼容修复。 |
+| 2 | [`silence-log-spam.patch`](../patches/silence-log-spam.patch) | 将两处 KernelSU umount 常规日志降级，并禁用 watchdog IRQ 统计输出。 | 始终应用；本地修改。watchdog 统计计算仍在，异常时也失去这部分输出。 |
+| 3 | [`selinux-app-zygote-oracle-hide.patch`](../patches/selinux-app-zygote-oracle-hide.patch) | 为 app_zygote 的 context、权限和进程域切换查询接入 BakaSU 的备份策略路径。 | 始终应用；运行时依赖 `selinux_hide` 启用和备份策略可用。独立源码见 [`app_zygote_filter.c`](../kernel/selinux/app_zygote_filter.c)。 |
+| 4 | [`lz4-1.10.0-5.15.patch`](../patches/lz4-1.10.0-5.15.patch) | 将 LZ4 1.10.0 实现适配到本内核调用点，含 F2FS 参数修正。 | 仅 `ENABLE_LZ4=true`；基于固定 zzh20188 源码及本地适配。 |
+| 5 | [`lz4kd-5.15.211.patch`](../patches/lz4kd-5.15.211.patch) | 将 LZ4K/LZ4KD 接入压缩框架和 ZRAM 配置。 | 仅 `ENABLE_ZRAM=true`；基于固定 SukiSU_patch 的经筛选适配。 |
+| 6 | [`zram-builtin-module-guard.patch`](../patches/zram-builtin-module-guard.patch) | 防止已内建的 ZRAM/ZSMALLOC 重复作为模块加载。 | 仅 `ENABLE_ZRAM=true`；本地兼容补丁。 |
+
+## Priority UID Filter 当前状态
+
+当前固定的 BakaSU `548d1dda` 缺少此功能的名单设置命令和应用状态变化时的刷新接入；此前单独补充 `KSU_SUSFS_PRIORITY_UID_FILTER` 只会让代码编译，并不能使名单生效。当前构建不定义或启用该配置项，因此该功能不可用，也不能依据配置声称它正在保护应用。`unused-fix.patch` 仍用于功能关闭时避免未使用函数导致编译失败。
+
+BakaSU 上游 [`sync-up` 的 dc8e01e0](https://github.com/Baka-SU/BakaSU/commit/dc8e01e075ed1f6e1c7583ea8737ae79bd8237e5) 已包含配置项、命令和刷新接入，但它不是本项目当前固定的 BakaSU 版本。等待相关实现进入我们选择的上游版本，或单独评估迁移；届时需匹配 SUSFS 和管理器，并在设备上验证设置名单、刷新及实际过滤效果。
 
 ## 配置与验证
 

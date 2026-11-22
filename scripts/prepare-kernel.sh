@@ -54,8 +54,6 @@ grep -q '#define DEFINE_LSM(lsm)' "$KERNEL/include/linux/lsm_hooks.h"
 cp "$WORK/susfs/kernel_patches/fs/"* "$KERNEL/fs/"
 cp "$WORK/susfs/kernel_patches/include/linux/"* "$KERNEL/include/linux/"
 apply_patch "$WORK/susfs/kernel_patches/50_add_susfs_in_gki-android13-5.15.patch"
-# Restore missing KSU_SUSFS_PRIORITY_UID_FILTER to KernelSU Kconfig (SUSFS 2.4.0 feature)
-apply_patch "$ROOT/patches/fix_priority_uid_filter_kconfig.patch"
 # Guard unused helpers as fallback when CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER is disabled
 apply_patch "$ROOT/patches/susfs-2.4.0-priority-uid-filter-unused-fix.patch"
 apply_patch "$ROOT/patches/silence-log-spam.patch"
@@ -97,7 +95,6 @@ CONFIG="$KERNEL/scripts/config"
   -e IP6_NF_TARGET_HL -e IP6_NF_MATCH_HL -e TCP_CONG_ADVANCED \
   -e TCP_CONG_BBR -e NET_SCH_FQ -e DEFAULT_BBR \
   -e LRU_GEN -e LRU_GEN_ENABLED \
-  -e KSU_SUSFS_PRIORITY_UID_FILTER \
   -e NTFS3_FS -e NTFS3_FS_POSIX_ACL \
   -e EROFS_FS_ZIP_LZMA \
   -e IP_SET -e IP_SET_HASH_IP -e IP_SET_HASH_NET \

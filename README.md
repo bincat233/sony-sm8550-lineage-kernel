@@ -58,7 +58,7 @@ SELinux 的 `app_zygote_filter.c` 在创建工作区时从 `kernel/selinux/` 复
 组件来源、内建与模块状态、补丁应用顺序见 [内核组件和补丁清单](docs/KERNEL_COMPONENTS.md)。
 
 
-- 固定的 SUSFS 主补丁在目标 Sony 源码上零 fuzz 应用；Priority UID Filter 的 Kconfig 和未使用函数问题由本地补丁处理。
+- 固定的 SUSFS 主补丁在目标 Sony 源码上零 fuzz 应用；Priority UID Filter 当前不可用，关闭状态下的未使用函数问题由本地补丁处理。详见组件清单。
 - 不执行移动分支的 setup.sh；直接接入已核对、已固定的 KSU/BBG 源码。
 - `patch` 先 dry-run，再以零 fuzz 应用；拒绝 `.rej`。Shell 启用 pipefail，依赖逐个校验 SHA。
 - `patches/lz4kd-5.15.211.patch` 来自固定的 SukiSU_patch，重新生成精确上下文，排除其 module.c 改动。
