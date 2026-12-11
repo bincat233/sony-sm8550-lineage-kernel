@@ -17,7 +17,7 @@ on:
         type: boolean
         default: true
       enable_lz4:
-        description: 'Also upgrade LZ4 to 1.10.0 (experimental, separate from LZ4KD)'
+        description: 'Also upgrade LZ4 to 1.10.0 (KMI-safe isolated lib/lz4_110)'
         type: boolean
         default: true
 

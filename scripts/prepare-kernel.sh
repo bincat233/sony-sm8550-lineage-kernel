@@ -64,11 +64,71 @@ cmp "$ROOT/kernel/selinux/app_zygote_filter.c" "$KERNEL/security/selinux/ss/app_
 
 if [[ $ENABLE_LZ4 == true ]]; then
   fetch_source "$LZ4_REPO" "$LZ4_SHA" "$WORK/lz4"
-  # Replace the old implementation, including its Makefile, as required by this upgrade.
-  rm "$KERNEL/lib/lz4/lz4_compress.c" "$KERNEL/lib/lz4/lz4_decompress.c" \
-     "$KERNEL/lib/lz4/lz4defs.h" "$KERNEL/lib/lz4/lz4hc_compress.c"
-  cp -r "$WORK/lz4/zram/lz4/." "$KERNEL/lib/lz4/"
-  cp -r "$WORK/lz4/zram/include/linux/." "$KERNEL/include/linux/"
+  # Isolate LZ4 1.10.0 into lib/lz4_110/ so stock lib/lz4/ and include/linux/lz4.h KMI stay intact.
+  mkdir -p "$KERNEL/lib/lz4_110"
+  cp -r "$WORK/lz4/zram/lz4/." "$KERNEL/lib/lz4_110/"
+  python3 - "$KERNEL/lib/lz4_110" "$KERNEL/include/linux/lz4_110.h" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+lz4_dir = Path(sys.argv[1])
+hdr_out = Path(sys.argv[2])
+keep = {
+    "LZ4_FREESTANDING",
+    "LZ4_FAST_DEC_LOOP",
+    "LZ4_FAST_MARGIN",
+    "LZ4_FORCE_INLINE",
+    "LZ4_PACK",
+    "LZ4_arm64_decompress_safe",
+    "LZ4_arm64_decompress_safe_partial",
+}
+
+def rename_sym(m: re.Match) -> str:
+    word = m.group(0)
+    if word in keep:
+        return word
+    if word.startswith("LZ4HC_"):
+        return "LZ4HC_110_" + word[len("LZ4HC_"):]
+    return "LZ4_110_" + word[len("LZ4_"):]
+
+pat = re.compile(r"\bLZ4(?:HC)?_[A-Za-z0-9_]+\b")
+for path in [lz4_dir / "lz4.c", lz4_dir / "lz4.h", lz4_dir / "lz4hc.c", lz4_dir / "lz4hc.h"]:
+    text = path.read_text(encoding="utf-8")
+    text = pat.sub(rename_sym, text)
+    if path.name == "lz4hc.c":
+        text = text.replace(
+            "#define MIN(a, b) ((a) < (b) ? (a) : (b))\n#define MAX(a, b) ((a) > (b) ? (a) : (b))",
+            "#ifndef MIN\n#define MIN(a, b) ((a) < (b) ? (a) : (b))\n#endif\n#ifndef MAX\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n#endif",
+            1,
+        )
+    path.write_text(text, encoding="utf-8")
+
+hdr_out.write_text(
+    """/* SPDX-License-Identifier: BSD-2-Clause */
+#ifndef __LINUX_LZ4_110_H__
+#define __LINUX_LZ4_110_H__
+
+#include "../../lib/lz4_110/lz4.h"
+#include "../../lib/lz4_110/lz4hc.h"
+
+#define LZ4_MEM_COMPRESS        LZ4_110_STREAM_MINSIZE
+#define LZ4HC_MEM_COMPRESS      LZ4_110_STREAMHC_MINSIZE
+
+#define LZ4HC_MIN_CLEVEL        LZ4HC_110_CLEVEL_MIN
+#define LZ4HC_DEFAULT_CLEVEL    LZ4HC_110_CLEVEL_DEFAULT
+#define LZ4HC_MAX_CLEVEL        LZ4HC_110_CLEVEL_MAX
+
+#define LZ4_compress_default    LZ4_110_compress_default
+#define LZ4_compress_fast       LZ4_110_compress_fast
+#define LZ4_decompress_safe     LZ4_110_decompress_safe
+#define LZ4_compress_HC         LZ4_110_compress_HC
+
+#endif
+""",
+    encoding="utf-8",
+)
+PY
   apply_patch "$ROOT/patches/lz4-1.10.0-5.15.patch"
 fi
 if [[ $ENABLE_ZRAM == true ]]; then
@@ -112,5 +172,6 @@ mkdir -p "$ROOT/dist"
 cp "$ROOT/configs/sources.env" "$ROOT/dist/sources.env"
 printf 'ENABLE_ZRAM=%s\nENABLE_LZ4=%s\nUSE_THINLTO=%s\n' "$ENABLE_ZRAM" "$ENABLE_LZ4" "$USE_THINLTO" > "$ROOT/dist/options.env"
 git -C "$KERNEL" diff --binary > "$ROOT/dist/applied-kernel.diff"
+python3 "$ROOT/scripts/check-kmi.py" --skip-symvers --diff "$ROOT/dist/applied-kernel.diff"
 # Pin input records; final .config is saved by build-kernel.sh after Kconfig resolves it.
 echo 'Kernel preparation completed without rejected hunks.'

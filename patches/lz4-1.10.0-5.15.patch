@@ -1,7 +1,16 @@
 diff --git a/crypto/lz4.c b/crypto/lz4.c
-index 0606f88..650c2ce 100644
+index 0606f88..c66cfbb 100644
 --- a/crypto/lz4.c
 +++ b/crypto/lz4.c
+@@ -9,7 +9,7 @@
+ #include <linux/module.h>
+ #include <linux/crypto.h>
+ #include <linux/vmalloc.h>
+-#include <linux/lz4.h>
++#include <linux/lz4_110.h>
+ #include <crypto/internal/scompress.h>
+ 
+ struct lz4_ctx {
 @@ -81,7 +81,13 @@ static int lz4_compress_crypto(struct crypto_tfm *tfm, const u8 *src,
  static int __lz4_decompress_crypto(const u8 *src, unsigned int slen,
  				   u8 *dst, unsigned int *dlen, void *ctx)
@@ -18,9 +27,18 @@ index 0606f88..650c2ce 100644
  	if (out_len < 0)
  		return -EINVAL;
 diff --git a/crypto/lz4hc.c b/crypto/lz4hc.c
-index d7cc94a..e562d64 100644
+index d7cc94a..5ea4b0f 100644
 --- a/crypto/lz4hc.c
 +++ b/crypto/lz4hc.c
+@@ -8,7 +8,7 @@
+ #include <linux/module.h>
+ #include <linux/crypto.h>
+ #include <linux/vmalloc.h>
+-#include <linux/lz4.h>
++#include <linux/lz4_110.h>
+ #include <crypto/internal/scompress.h>
+ 
+ struct lz4hc_ctx {
 @@ -82,7 +82,13 @@ static int lz4hc_compress_crypto(struct crypto_tfm *tfm, const u8 *src,
  static int __lz4hc_decompress_crypto(const u8 *src, unsigned int slen,
  				     u8 *dst, unsigned int *dlen, void *ctx)
@@ -37,9 +55,17 @@ index d7cc94a..e562d64 100644
  	if (out_len < 0)
  		return -EINVAL;
 diff --git a/fs/f2fs/compress.c b/fs/f2fs/compress.c
-index cff0d45..04501b9 100644
+index cff0d45..f5623d6 100644
 --- a/fs/f2fs/compress.c
 +++ b/fs/f2fs/compress.c
+@@ -11,6 +11,6 @@
+ #include <linux/backing-dev.h>
+ #include <linux/lzo.h>
+-#include <linux/lz4.h>
++#include <linux/lz4_110.h>
+ #include <linux/zstd.h>
+ #include <linux/pagevec.h>
+ 
 @@ -304,8 +304,13 @@ static int lz4_decompress_pages(struct decompress_io_ctx *dic)
  {
  	int ret;
@@ -55,9 +81,18 @@ index cff0d45..04501b9 100644
  		printk_ratelimited("%sF2FS-fs (%s): lz4 decompress failed, ret:%d\n",
  				KERN_ERR, F2FS_I_SB(dic->inode)->sb->s_id, ret);
 diff --git a/fs/incfs/data_mgmt.c b/fs/incfs/data_mgmt.c
-index 5abb20a..613e791 100644
+index 5abb20a..c2a1a1d 100644
 --- a/fs/incfs/data_mgmt.c
 +++ b/fs/incfs/data_mgmt.c
+@@ -8,7 +8,7 @@
+ #include <linux/gfp.h>
+ #include <linux/kobject.h>
+ #include <linux/ktime.h>
+-#include <linux/lz4.h>
++#include <linux/lz4_110.h>
+ #include <linux/mm.h>
+ #include <linux/namei.h>
+ #include <linux/pagemap.h>
 @@ -472,8 +472,11 @@ static ssize_t decompress(struct mount_info *mi,
  
  	switch (alg) {
@@ -72,20 +107,16 @@ index 5abb20a..613e791 100644
  		if (result < 0)
  			return -EBADMSG;
  		return result;
-diff --git a/lib/lz4/lz4hc.c b/lib/lz4/lz4hc.c
-index cccd7b7..f9faf53 100644
---- a/lib/lz4/lz4hc.c
-+++ b/lib/lz4/lz4hc.c
-@@ -75,8 +75,12 @@ typedef enum { noDictCtx, usingDictCtxHc } dictCtx_directive;
- #define LZ4_OPT_NUM (1 << 12)
- 
- /*===   Macros   ===*/
-+#ifndef MIN
- #define MIN(a, b) ((a) < (b) ? (a) : (b))
-+#endif
-+#ifndef MAX
- #define MAX(a, b) ((a) > (b) ? (a) : (b))
-+#endif
- 
- /*===   Levels definition   ===*/
- typedef enum { lz4mid, lz4hc, lz4opt } lz4hc_strat_e;
+diff --git a/lib/Makefile b/lib/Makefile
+index f85630a..5b36be8 100644
+--- a/lib/Makefile
++++ b/lib/Makefile
+@@ -187,6 +187,7 @@
+ obj-$(CONFIG_BCH) += bch.o
+ obj-$(CONFIG_LZO_COMPRESS) += lzo/
+ obj-$(CONFIG_LZO_DECOMPRESS) += lzo/
++obj-y += lz4_110/
+ obj-$(CONFIG_LZ4_COMPRESS) += lz4/
+ obj-$(CONFIG_LZ4HC_COMPRESS) += lz4/
+ obj-$(CONFIG_LZ4_DECOMPRESS) += lz4/
+ obj-$(CONFIG_ZSTD_COMPRESS) += zstd/

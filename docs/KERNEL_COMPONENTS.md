@@ -36,7 +36,7 @@ BakaSU 上游 [`sync-up` 的 dc8e01e0](https://github.com/Baka-SU/BakaSU/commit/
 
 ## 配置与验证
 
-GitHub Actions 的 `workflow_dispatch` 当前默认 `enable_zram=true`、`enable_lz4=true`；本地准备脚本分别默认 `ENABLE_ZRAM=true`、`ENABLE_LZ4=true`。实际运行可以覆盖这些值，不能仅凭默认值判断某个产物。
+GitHub Actions 的 `workflow_dispatch` 与 `push` 默认 `enable_zram=true`、`enable_lz4=true`（LZ4 1.10.0 隔离在 `lib/lz4_110/`，保持 KMI 兼容）；本地准备和构建脚本默认 `ENABLE_ZRAM=true`、`ENABLE_LZ4=true`。实际运行可以覆盖这些值，不能仅凭默认值判断某个产物。
 
 `dist/built-modules.txt` 是某次构建输出目录中的 `.ko` 路径清单，不是手机上实际加载的模块清单，也不保证每个 `.ko` 都进入刷机包。内建选项和 `CONFIG_*=m` 应以该次构建的 `kernel.config` 为准；设备实际加载情况需要在设备上单独核对。
 

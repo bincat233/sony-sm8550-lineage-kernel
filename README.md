@@ -25,7 +25,7 @@ KPM 不在当前 BakaSU 中，构建不提供 KPM 修补。保留 BBR、TTL/HL �
 在 `lineage-24-maintenance` 分支手动运行 **Build pdx234 LineageOS 24**：
 
 - `enable_zram=true`：默认启用 LZ4KD，并将 ZRAM/ZSMALLOC 内建。
-- `enable_lz4=true`：默认启用额外的 LZ4 1.10.0 升级；可以独立关闭。
+- `enable_lz4=true`：默认启用额外的 LZ4 1.10.0 升级（隔离在 `lib/lz4_110/`，不破坏原版 `lib/lz4/` KMI）；可以独立关闭。
 - 构建与下载写入 runner 磁盘，不建立 tmpfs。仅生成 Actions artifacts，不自动发布 Release。
 - 管理器只获取与固定 BakaSU SHA 一致的成功构建，找不到就失败，不回退到任意最新版。
 

@@ -52,6 +52,7 @@ make -C "$KERNEL" "${args[@]}" all
 cp "$KERNEL/out/arch/arm64/boot/Image" "$ROOT/dist/Image-pdx234"
 cp "$KERNEL/out/Module.symvers" "$ROOT/dist/Module.symvers"
 cp "$KERNEL/out/System.map" "$ROOT/dist/System.map"
+python3 "$ROOT/scripts/check-kmi.py" "$ROOT/dist/Module.symvers" --kernel-dir "$KERNEL"
 # Image must fit the stock boot partition alongside its existing header/signature.
 [[ $(stat -c %s "$ROOT/dist/Image-pdx234") -lt 100000000 ]]
 # Keep newly built zram modules for inspection when building the stock-compression variant.
