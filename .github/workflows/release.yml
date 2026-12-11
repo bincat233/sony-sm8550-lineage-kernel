@@ -39,6 +39,7 @@ jobs:
     env:
       ENABLE_ZRAM: ${{ github.event_name == 'push' || inputs.enable_zram }}
       ENABLE_LZ4: ${{ github.event_name == 'push' || inputs.enable_lz4 }}
+      USE_THINLTO: 'true'
       BUILD_JOBS: '4'
       LTO_JOBS: '2'
     steps:
@@ -129,9 +130,9 @@ jobs:
           cp "$KSUD_BIN" work/BakaSU/target/aarch64-linux-android/release/ksud
           chmod +x work/BakaSU/target/aarch64-linux-android/release/ksud
 
-          w1=$(tr -dc 'a-z' </dev/urandom | head -c6)
-          w2=$(tr -dc 'a-z' </dev/urandom | head -c6)
-          w3=$(tr -dc 'a-z' </dev/urandom | head -c6)
+          w1=$(openssl rand -hex 6 | tr '0-9' 'a-j' | cut -c1-6)
+          w2=$(openssl rand -hex 6 | tr '0-9' 'a-j' | cut -c1-6)
+          w3=$(openssl rand -hex 6 | tr '0-9' 'a-j' | cut -c1-6)
           PKG_NAME="${w1}.${w2}.${w3}"
           echo "Building manager with package name: $PKG_NAME"
 
